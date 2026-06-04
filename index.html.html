@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生日玫瑰 · 你的专属之花</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+SC:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a0a0a;
+    --parchment: #fdf6ee;
+    --rose-dust: #c4788a;
+    --gold: #b8965a;
+    --cream: #f5ead8;
+    --mist: #e8ddd0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: 'Noto Serif SC', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 15% 10%, rgba(196,120,138,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 85% 90%, rgba(184,150,90,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 3.5rem 0 2rem;
+    text-align: center;
+    border-bottom: 0.5px solid rgba(26,10,10,0.12);
+    margin-bottom: 3rem;
+  }
+
+  .site-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 6vw, 3.2rem);
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--rose-dust);
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: rgba(26,10,10,0.45);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    line-height: 1.8;
+  }
+
+  .input-section {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .input-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(26,10,10,0.4);
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+
+  .date-input-wrap {
+    position: relative;
+    display: inline-block;
+  }
+
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(26,10,10,0.2);
+    padding: 0.6rem 2.5rem 0.6rem 0.5rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    color: var(--ink);
+    letter-spacing: 0.08em;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.3s;
+    width: 220px;
+    text-align: center;
+  }
+
+  input[type="date"]:focus {
+    border-bottom-color: var(--rose-dust);
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.3;
+    cursor: pointer;
+  }
+
+  .btn {
+    display: inline-block;
+    margin-top: 1.8rem;
+    padding: 0.75rem 2.5rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--parchment);
+    border: none;
+    cursor: pointer;
+    transition: background 0.25s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--rose-dust);
+    transform: translateX(-101%);
+    transition: transform 0.35s cubic-bezier(.77,0,.18,1);
+  }
+
+  .btn:hover::after { transform: translateX(0); }
+
+  .btn span { position: relative; z-index: 1; }
+
+  .btn:active { transform: scale(0.98); }
+
+  .rose-section {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.8s cubic-bezier(.22,1,.36,1), transform 0.8s cubic-bezier(.22,1,.36,1);
+    pointer-events: none;
+  }
+
+  .rose-section.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .rose-frame {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto 2.5rem;
+  }
+
+  .rose-frame::before,
+  .rose-frame::after {
+    content: '';
+    position: absolute;
+    border: 0.5px solid rgba(26,10,10,0.1);
+    pointer-events: none;
+  }
+
+  .rose-frame::before {
+    inset: -12px;
+  }
+
+  .rose-frame::after {
+    inset: -18px;
+  }
+
+  canvas#main-canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 0;
+  }
+
+  .corner {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-color: var(--gold);
+    border-style: solid;
+    opacity: 0.5;
+  }
+  .corner.tl { top: -20px; left: -20px; border-width: 1px 0 0 1px; }
+  .corner.tr { top: -20px; right: -20px; border-width: 1px 1px 0 0; }
+  .corner.bl { bottom: -20px; left: -20px; border-width: 0 0 1px 1px; }
+  .corner.br { bottom: -20px; right: -20px; border-width: 0 1px 1px 0; }
+
+  .rose-info {
+    text-align: center;
+    padding: 2.5rem 0 1rem;
+    border-top: 0.5px solid rgba(26,10,10,0.1);
+    margin-top: 2rem;
+  }
+
+  .date-display {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+  }
+
+  .rose-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 300;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+    line-height: 1.2;
+  }
+
+  .rose-latin {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: rgba(26,10,10,0.38);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.03em;
+  }
+
+  .rose-meaning {
+    font-size: 13.5px;
+    color: rgba(26,10,10,0.6);
+    line-height: 2;
+    font-weight: 300;
+    max-width: 360px;
+    margin: 0 auto 1.8rem;
+  }
+
+  .rose-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .tag {
+    font-size: 11px;
+    padding: 3px 14px;
+    letter-spacing: 0.12em;
+    border: 0.5px solid rgba(26,10,10,0.15);
+    color: rgba(26,10,10,0.4);
+    background: transparent;
+  }
+
+  .numerology {
+    background: var(--cream);
+    border: 0.5px solid rgba(26,10,10,0.08);
+    padding: 1.8rem;
+    margin: 2.5rem 0;
+    text-align: center;
+  }
+
+  .numerology-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+  }
+
+  .numerology-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem;
+    font-weight: 300;
+    color: var(--rose-dust);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+
+  .numerology-text {
+    font-size: 12px;
+    color: rgba(26,10,10,0.45);
+    line-height: 1.8;
+    font-weight: 300;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+
+  .petals-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .petal-float {
+    position: absolute;
+    opacity: 0;
+    animation: floatPetal linear infinite;
+  }
+
+  @keyframes floatPetal {
+    0% { transform: translateY(-60px) rotate(0deg); opacity: 0; }
+    5% { opacity: 0.35; }
+    95% { opacity: 0.2; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  footer {
+    margin-top: auto;
+    padding: 2.5rem 0;
+    text-align: center;
+    border-top: 0.5px solid rgba(26,10,10,0.08);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: rgba(26,10,10,0.25);
+  }
+
+  @media (max-width: 480px) {
+    .page { padding: 0 1.25rem; }
+    header { padding: 2.5rem 0 1.5rem; }
+    .rose-frame::before { inset: -8px; }
+    .rose-frame::after { inset: -13px; }
+    .corner { width: 12px; height: 12px; }
+    .corner.tl,.corner.tr { top: -15px; }
+    .corner.bl,.corner.br { bottom: -15px; }
+    .corner.tl,.corner.bl { left: -15px; }
+    .corner.tr,.corner.br { right: -15px; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="petals-bg" id="petals-bg"></div>
+
+<div class="page">
+  <header>
+    <div class="site-label">Rosa · 世界玫瑰图鉴</div>
+    <h1>你的<em>生日</em><br>专属之花</h1>
+    <p class="subtitle">每一天，世界上都有一朵玫瑰为你而生<br>输入你的生日，寻找属于你的那一朵</p>
+  </header>
+
+  <div class="input-section">
+    <label class="input-label" for="bday-input">你的生日</label>
+    <div class="date-input-wrap">
+      <input type="date" id="bday-input" max="2099-12-31">
+    </div>
+    <br>
+    <button class="btn" id="bloom-btn"><span>寻找我的玫瑰 →</span></button>
+  </div>
+
+  <div class="rose-section" id="rose-section">
+    <div class="rose-frame">
+      <canvas id="main-canvas" width="600" height="600"></canvas>
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+    </div>
+
+    <div class="rose-info">
+      <div class="date-display" id="date-display"></div>
+      <div class="rose-name" id="rose-name"></div>
+      <div class="rose-latin" id="rose-latin"></div>
+      <div class="rose-meaning" id="rose-meaning"></div>
+      <div class="rose-tags" id="rose-tags"></div>
+    </div>
+
+    <div class="numerology">
+      <div class="numerology-label">生命数字</div>
+      <div class="numerology-num" id="num-display"></div>
+      <div class="numerology-text" id="num-text"></div>
+    </div>
+  </div>
+
+  <footer>每一朵玫瑰都由生日日期唯一生成 · 永恒不变</footer>
+</div>
+
+<script>
+const ROSES=[
+  {name:"大马士革玫瑰",latin:"Rosa × damascena",origin:"中东",meaning:"最古老的香水玫瑰，千年前从叙利亚传播至世界各地，花香是所有玫瑰中最浓郁的。你如她一般，历经岁月仍散发着无可替代的芬芳。",h:340,s:72,tags:["香水玫瑰","叙利亚","古代品种"]},
+  {name:"加利卡玫瑰",latin:"Rosa gallica",origin:"欧洲",meaning:"欧洲最古老的玫瑰之一，深红花瓣象征骑士与荣耀。你生命中带着一股不屈的贵族气质，在任何逆境中都保持着优雅。",h:352,s:80,tags:["法国","古典","深红"]},
+  {name:"月月红",latin:"Rosa chinensis",origin:"中国",meaning:"中国原生玫瑰，因四季开花而得名。你拥有无穷的生命力，无论哪个季节都能绽放出属于自己的光彩。",h:5,s:78,tags:["中国原生","四季开花"]},
+  {name:"茶香月季",latin:"Rosa × odorata",origin:"中国",meaning:"因花香似茶香而得名，17世纪传入欧洲后彻底改变了西方玫瑰育种史。你是一个能够跨越边界、影响世界的人。",h:28,s:60,tags:["茶香","中国","历史"]},
+  {name:"波旁玫瑰",latin:"Rosa × bourboniana",origin:"留尼汪岛",meaning:"诞生于印度洋小岛的自然杂交种，花型丰满、香气浓郁。你的生命本身就是一次美丽的意外，充满惊喜与芬芳。",h:320,s:68,tags:["留尼汪","杂交","维多利亚"]},
+  {name:"野蔷薇",latin:"Rosa multiflora",origin:"日本/中国",meaning:"枝头缀满小白花，生命力顽强，是玫瑰家族的野生祖先。你有着纯粹而坚韧的灵魂，不需要任何装饰便已美丽。",h:90,s:18,tags:["野生","白花","坚韧"]},
+  {name:"黄玫瑰",latin:"Rosa foetida",origin:"波斯",meaning:"来自波斯高原的珍贵黄色玫瑰，为现代玫瑰带来了黄色基因。你是那个把温暖和光明带给周围所有人的太阳。",h:48,s:88,tags:["波斯","黄色","阳光"]},
+  {name:"蓝色神秘",latin:"Rosa 'Blue Mystique'",origin:"荷兰",meaning:"人工培育的蓝紫色玫瑰，象征对自然禁区的探索。你是一个不按常规出牌的灵魂，总在别人未曾涉足之处找到属于自己的道路。",h:260,s:55,tags:["荷兰","蓝紫","探索者"]},
+  {name:"黑巴卡拉",latin:"Rosa 'Black Baccara'",origin:"法国",meaning:"深邃的暗红黑色花瓣如天鹅绒般，在光线下呈现神秘的深紫光泽。你的深度与复杂令人着迷，是那种越了解越迷恋的灵魂。",h:355,s:85,tags:["法国","近黑色","神秘"]},
+  {name:"冰山白玫瑰",latin:"Rosa 'Iceberg'",origin:"德国",meaning:"20世纪最受欢迎的白玫瑰，洁白如雪，花期极长。你心中有一片纯净的世界，是周围人永恒的依靠与宁静。",h:200,s:12,tags:["德国","白色","纯净"]},
+  {name:"和平玫瑰",latin:"Rosa 'Peace'",origin:"法国",meaning:"二战期间秘密运出法国的玫瑰种苗，在战争结束之日开放。你天生带着一种愈合伤口、连接人心的力量。",h:52,s:65,tags:["象征和平","法国","二战"]},
+  {name:"苔藓玫瑰",latin:"Rosa centifolia 'Muscosa'",origin:"欧洲",meaning:"花萼覆盖苔藓状腺体，散发树脂清香，18世纪风靡欧洲宫廷。你是那种有着独特个性、越靠近越能感受到迷人细节的人。",h:110,s:45,tags:["苔藓状","宫廷","细节之美"]},
+  {name:"橙色香水",latin:"Rosa 'Fragrant Cloud'",origin:"德国",meaning:"橙红色花瓣散发甜蜜果香，曾荣获英国皇家月季协会金奖。你的热情与活力是周围人最好的礼物，走进哪里都能点亮氛围。",h:20,s:82,tags:["德国","金奖","热情"]},
+  {name:"木香花",latin:"Rosa banksiae",origin:"中国",meaning:"中国西南山地的攀援玫瑰，小白花成簇怒放，几乎无刺。你有着温柔而不设防的灵魂，给人安全感，却也能攀向最高处。",h:58,s:40,tags:["中国","攀援","温柔坚韧"]},
+  {name:"朱丽叶",latin:"Rosa 'Juliet'",origin:"英国",meaning:"历时15年培育的杏色玫瑰，是史上最昂贵的玫瑰之一。你值得世间最大的耐心与付出，你的存在本身就是无价的艺术。",h:28,s:55,tags:["英国","大卫奥斯汀","珍贵"]},
+  {name:"三色堇玫瑰",latin:"Rosa 'Masquerade'",origin:"美国",meaning:"一株同时开放黄、粉、红三种颜色，随时间渐变。你是多面的，每个阶段的你都同样美丽，让人永远无法完全看透。",h:338,s:62,tags:["多面","美国","渐变"]},
+  {name:"勃艮第玫瑰",latin:"Rosa 'Burgundy'",origin:"法国",meaning:"深酒红如勃艮第葡萄酒，常出现在法国宫廷画作中。你有着深厚的内在积淀，如好酒一般，越久越醇。",h:358,s:75,tags:["法国","深酒红","内敛深厚"]},
+  {name:"格拉汉·托马斯",latin:"Rosa 'Graham Thomas'",origin:"英国",meaning:"深金黄色花朵，茶香浓郁，被誉为20世纪最伟大的玫瑰之一。你是那个在某个领域达到极致、被后人铭记的灵魂。",h:42,s:85,tags:["英国","金黄","传奇"]},
+  {name:"日本玫瑰",latin:"Rosa rugosa",origin:"东亚",meaning:"耐寒耐盐，叶片褶皱如皮革，秋天结出大而红的蔷薇果。你在最艰难的环境中也能结出丰盛的果实，逆境是你的舞台。",h:335,s:65,tags:["东亚","耐寒","逆境生长"]},
+  {name:"翡翠绿玫瑰",latin:"Rosa 'Super Green'",origin:"荷兰",meaning:"罕见的绿色玫瑰，花瓣如翡翠般细腻，是玫瑰界的异类与奇迹。你是人群中那个与众不同的存在，你的不寻常正是你最大的礼物。",h:130,s:48,tags:["荷兰","绿色","独一无二"]},
+  {name:"粉红佳人",latin:"Rosa 'Queen Elizabeth'",origin:"美国",meaning:"以英国女王命名，粉色花朵优雅持久，是世界上种植最广泛的粉玫瑰。你天生有一种令人信服的优雅气场，走到哪里都是中心。",h:330,s:58,tags:["美国","粉色","优雅"]},
+  {name:"朱砂玫瑰",latin:"Rosa chinensis 'Semperflorens'",origin:"中国",meaning:"中国古老品种，清代宫廷园林中常见，是月季文化的重要历史见证。你身上有一种来自历史深处的厚重底气，经得起时间考验。",h:0,s:82,tags:["中国","清代","历史"]},
+  {name:"夏日雪",latin:"Rosa 'Summer Snow'",origin:"美国",meaning:"纯白蓬松的花朵如夏日雪花，花期绵延整季。你是那个在最热烈的夏天送来清凉的人，给周围带来宁静。",h:210,s:10,tags:["美国","白色","长花期"]},
+  {name:"铜色奇迹",latin:"Rosa 'Sutter's Gold'",origin:"美国",meaning:"金铜色花瓣在阳光下如融化的黄金，以加州淘金热命名。你有一种独特的雄心，能在别人放弃的地方发现真金。",h:35,s:80,tags:["美国","铜金色","雄心"]},
+  {name:"夜来香玫瑰",latin:"Rosa 'Night Owl'",origin:"美国",meaning:"深紫色花朵在暮色中散发神秘香气，象征梦境。你是那种在夜晚才真正苏醒的灵魂，最深的思考在静默中绽放。",h:275,s:60,tags:["美国","深紫","夜行者"]},
+  {name:"珊瑚晚霞",latin:"Rosa 'Coral Sunset'",origin:"荷兰",meaning:"花瓣由深珊瑚色向奶黄色渐变，如海边晚霞。你懂得如何在消逝中创造最美的瞬间，让每一次告别都成为壮观的风景。",h:15,s:75,tags:["荷兰","珊瑚","余晖之美"]},
+  {name:"黎明玫瑰",latin:"Rosa 'Dawn'",origin:"英国",meaning:"浅粉色花瓣如黎明时分的第一缕阳光，香气如晨雾般清新。你总是最先迎接新的开始，带着无畏的清新与希望。",h:330,s:35,tags:["英国","浅粉","新的开始"]},
+  {name:"丝绒红王",latin:"Rosa 'Crimson Glory'",origin:"德国",meaning:"1935年培育，曾是世界上最香的玫瑰，花瓣如深红丝绒。你有着令人无法抗拒的气质，是那个让人终生难忘的存在。",h:0,s:88,tags:["德国","丝绒质感","令人难忘"]},
+  {name:"薰衣草梦",latin:"Rosa 'Lavender Dream'",origin:"荷兰",meaning:"薰衣草紫色的柔美花朵，在月光下如梦似幻。你活在一个旁人看不见的美丽世界里，那里充满诗意与温柔的幻想。",h:265,s:50,tags:["荷兰","薰衣草色","诗意"]},
+  {name:"金枝玉叶",latin:"Rosa 'Golden Showers'",origin:"美国",meaning:"金黄色半重瓣花朵倾泻而下如金色瀑布，能攀爬覆盖整面墙壁。你的才华和热情是无法被封闭的，总会找到方式铺展开来，照耀一切。",h:48,s:82,tags:["美国","攀援","金黄"]},
+  {name:"摩洛哥玫瑰",latin:"Rosa 'Maroc'",origin:"摩洛哥",meaning:"北非山地的传统玫瑰，每年春天引来大批采花人。你的存在有一种古老的吸引力，让人不远万里也要靠近。",h:328,s:68,tags:["摩洛哥","精油","古老吸引力"]},
+  {name:"伊甸园",latin:"Rosa 'Eden'",origin:"法国",meaning:"奶白与粉红的层叠花朵犹如古典油画，是当代最美的玫瑰之一。你有着那种不需要任何解释的美，走进任何地方都自成一幅画。",h:338,s:30,tags:["法国","奶粉","如画之美"]},
+  {name:"日出玫瑰",latin:"Rosa 'Sunrise'",origin:"日本",meaning:"花瓣由橙黄渐变为粉色，如同清晨的天空。你是那种每天都在进化的灵魂，昨天的你已经是最好的你，而明天还有更好的在等待。",h:22,s:70,tags:["日本","橙粉","每日进化"]},
+  {name:"霜露白蔷薇",latin:"Rosa 'Frü Dagmar Hastrup'",origin:"丹麦",meaning:"斯堪的纳维亚品种，在北欧雪雾中格外美丽。你在最冷清的环境中也能开出最美的花，那是一种无声却震撼人心的力量。",h:345,s:28,tags:["丹麦","北欧","冰雪之美"]},
+  {name:"紫雨",latin:"Rosa 'Purple Rain'",origin:"德国",meaning:"波浪形紫色花瓣在风中颤动如雨帘，花香如紫罗兰。你的情感细腻如诗，能感受到别人感受不到的频率与美丽。",h:285,s:58,tags:["德国","紫色","情感细腻"]},
+  {name:"杏花春雨",latin:"Rosa 'Apricot Nectar'",origin:"美国",meaning:"杏黄色花朵弥漫着浓郁的水果香气，曾荣获全美月季选拔奖。你是生活中那抹温暖的甜，让每一个靠近你的人都感到幸运。",h:32,s:72,tags:["美国","杏黄","温暖的甜"]},
+];
+
+const NUM_MEANINGS={
+  1:"领袖之数。你天生具有开拓精神，不走别人走过的路，是那个创造规则的人。",
+  2:"和谐之数。你有着超凡的感知力，能感受他人未曾言说的情感，是天生的调和者。",
+  3:"创造之数。你的想象力是无边界的，艺术、语言、色彩在你手中都会生出新的生命。",
+  4:"根基之数。你是那个能把梦想变成现实的人，稳重、可靠，是他人的锚点与依靠。",
+  5:"自由之数。变化是你的常态，你在流动中找到意义，世界对你而言是永远未完成的冒险。",
+  6:"爱之数。你的心是最大的，家、责任、守护是你生命中最深的主题，你是别人的港湾。",
+  7:"智慧之数。你是深思者，总在寻找表象之下的真相，内在世界比外在世界更真实。",
+  8:"丰盛之数。你对成就有着天然的追求，你的一生是一场壮阔的旅程，终将留下印记。",
+  9:"完满之数。你带着一种古老的灵魂，悲悯、宽广，一生都在为更大的意义而活。",
+};
+
+function lifeNumber(dateStr){
+  const digits=dateStr.replace(/-/g,'').split('').map(Number);
+  let sum=digits.reduce((a,b)=>a+b,0);
+  while(sum>9)sum=[...String(sum)].reduce((a,b)=>a+parseInt(b),0);
+  return sum||9;
+}
+
+function seededRng(seed){
+  let s=seed>>>0;
+  return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967295};
+}
+
+function dateToSeed(dateStr){
+  const d=new Date(dateStr);
+  return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+}
+
+function hslStr(h,s,l,a=1){
+  h=((h%360)+360)%360;s/=100;l/=100;
+  const k=s*Math.min(l,1-l);
+  const f=n=>{const c=(n+h/30)%12;return l-k*Math.max(Math.min(c-3,9-c,1),-1)};
+  return`rgba(${(f(0)*255)|0},${(f(8)*255)|0},${(f(4)*255)|0},${a})`;
+}
+
+function drawRose(canvas,rose,seed,size){
+  canvas.width=size;canvas.height=size;
+  const ctx=canvas.getContext('2d');
+  const cx=size/2,cy=size/2;
+  ctx.clearRect(0,0,size,size);
+
+  const rng=seededRng(seed^0xCAFEBABE);
+  const bh=rose.h,bs=rose.s;
+  const totalLayers=5+Math.floor(rng()*3);
+  const outerR=size*0.44;
+  const globalTilt=rng()*Math.PI*2;
+
+  for(let layer=totalLayers;layer>=0;layer--){
+    const t=layer/totalLayers;
+    const layerR=outerR*(0.15+t*0.85);
+    const petalN=Math.round(5+t*8+rng()*3);
+    const angleStep=(Math.PI*2)/petalN;
+    const rotBase=globalTilt+layer*0.42+rng()*0.1;
+    const petalLen=layerR*(0.9+rng()*0.25);
+    const petalW=layerR*(0.5+rng()*0.22);
+    const lightness=90-layer*4.5+rng()*5;
+    const sat=bs*0.55+t*bs*0.45+rng()*6;
+
+    for(let i=0;i<petalN;i++){
+      const angle=rotBase+i*angleStep+(rng()-0.5)*0.06;
+      const tipX=cx+Math.cos(angle)*petalLen;
+      const tipY=cy+Math.sin(angle)*petalLen;
+      const perpA=angle+Math.PI/2;
+      const spread=petalW*(0.4+rng()*0.22);
+      const curlAmt=(rng()-0.5)*petalW*0.2;
+      const curlX=tipX+Math.cos(perpA)*curlAmt;
+      const curlY=tipY+Math.sin(perpA)*curlAmt;
+
+      const c1x=cx+Math.cos(angle)*petalLen*0.3+Math.cos(perpA)*spread*(0.85+rng()*0.3);
+      const c1y=cy+Math.sin(angle)*petalLen*0.3+Math.sin(perpA)*spread*(0.85+rng()*0.3);
+      const c2x=cx+Math.cos(angle)*petalLen*0.72+Math.cos(perpA)*spread*(0.38+rng()*0.28);
+      const c2y=cy+Math.sin(angle)*petalLen*0.72+Math.sin(perpA)*spread*(0.38+rng()*0.28);
+      const c3x=cx+Math.cos(angle)*petalLen*0.72-Math.cos(perpA)*spread*(0.38+rng()*0.28);
+      const c3y=cy+Math.sin(angle)*petalLen*0.72-Math.sin(perpA)*spread*(0.38+rng()*0.28);
+      const c4x=cx+Math.cos(angle)*petalLen*0.3-Math.cos(perpA)*spread*(0.85+rng()*0.3);
+      const c4y=cy+Math.sin(angle)*petalLen*0.3-Math.sin(perpA)*spread*(0.85+rng()*0.3);
+
+      const gx1=cx+Math.cos(angle)*layerR*0.12;
+      const gy1=cy+Math.sin(angle)*layerR*0.12;
+      const gx2=cx+Math.cos(angle)*petalLen*0.55;
+      const gy2=cy+Math.sin(angle)*petalLen*0.55;
+      const grad=ctx.createRadialGradient(gx1,gy1,0,gx2,gy2,petalLen*0.85);
+      const ll=lightness+(rng()-0.5)*4;
+      grad.addColorStop(0,hslStr(bh+rng()*10-5,sat*0.8,Math.min(ll+14,97),0.98));
+      grad.addColorStop(0.35,hslStr(bh+rng()*6-3,sat,ll,0.98));
+      grad.addColorStop(0.75,hslStr(bh-rng()*6,sat+6,ll-8,0.95));
+      grad.addColorStop(1,hslStr(bh-rng()*12,sat+12,ll-20,0.88));
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      ctx.bezierCurveTo(c1x,c1y,c2x,c2y,curlX,curlY);
+      ctx.bezierCurveTo(c3x,c3y,c4x,c4y,cx,cy);
+      ctx.closePath();
+      ctx.fillStyle=grad;
+      ctx.fill();
+      ctx.strokeStyle=hslStr(bh-10,sat+18,ll-28,0.18+t*0.12);
+      ctx.lineWidth=0.4;
+      ctx.stroke();
+
+      const vn=2+Math.floor(rng()*3);
+      for(let v=0;v<vn;v++){
+        const va=angle+(rng()-0.5)*0.35;
+        const vl=petalLen*(0.25+rng()*0.55);
+        const vs=(rng()-0.5)*petalW*0.38;
+        ctx.beginPath();
+        ctx.moveTo(cx,cy);
+        ctx.quadraticCurveTo(
+          cx+Math.cos(va)*vl*0.5+Math.cos(perpA)*vs,
+          cy+Math.sin(va)*vl*0.5+Math.sin(perpA)*vs,
+          cx+Math.cos(va)*vl+Math.cos(perpA)*vs*0.5,
+          cy+Math.sin(va)*vl+Math.sin(perpA)*vs*0.5
+        );
+        ctx.strokeStyle=hslStr(bh-8,sat+12,ll-32,0.1+(1-t)*0.06);
+        ctx.lineWidth=0.35;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  const coreR=outerR*0.13;
+  const cg=ctx.createRadialGradient(cx-coreR*0.35,cy-coreR*0.35,0,cx,cy,coreR);
+  cg.addColorStop(0,hslStr(bh+18,bs*0.55,84));
+  cg.addColorStop(0.5,hslStr(bh+10,bs*0.68,66));
+  cg.addColorStop(1,hslStr(bh,bs*0.85,44));
+  ctx.beginPath();ctx.arc(cx,cy,coreR,0,Math.PI*2);
+  ctx.fillStyle=cg;ctx.fill();
+
+  for(let i=0;i<14;i++){
+    const sa=rng()*Math.PI*2,sd=rng()*coreR*0.72,sr=coreR*(0.07+rng()*0.1);
+    const sg=ctx.createRadialGradient(cx+Math.cos(sa)*sd-sr*0.3,cy+Math.sin(sa)*sd-sr*0.3,0,cx+Math.cos(sa)*sd,cy+Math.sin(sa)*sd,sr);
+    sg.addColorStop(0,hslStr(bh+35,88,90,0.95));
+    sg.addColorStop(1,hslStr(bh+22,78,65,0.6));
+    ctx.beginPath();ctx.arc(cx+Math.cos(sa)*sd,cy+Math.sin(sa)*sd,sr,0,Math.PI*2);
+    ctx.fillStyle=sg;ctx.fill();
+  }
+
+  const lg=ctx.createRadialGradient(cx-outerR*0.28,cy-outerR*0.32,0,cx,cy,outerR*1.12);
+  lg.addColorStop(0,'rgba(255,255,255,0.22)');
+  lg.addColorStop(0.38,'rgba(255,255,255,0.05)');
+  lg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.beginPath();ctx.arc(cx,cy,outerR*1.08,0,Math.PI*2);
+  ctx.fillStyle=lg;ctx.fill();
+}
+
+function spawnPetals(hue,sat){
+  const bg=document.getElementById('petals-bg');
+  bg.innerHTML='';
+  for(let i=0;i<18;i++){
+    const p=document.createElement('canvas');
+    p.className='petal-float';
+    const ps=Math.floor(12+Math.random()*20);
+    p.width=ps;p.height=ps;
+    const ctx=p.getContext('2d');
+    const cx=ps/2,cy=ps/2,r=ps*0.42;
+    const angle=Math.random()*Math.PI*2;
+    const spread=r*0.5;
+    const perpA=angle+Math.PI/2;
+    const c1x=cx+Math.cos(angle)*r*0.3+Math.cos(perpA)*spread;
+    const c1y=cy+Math.sin(angle)*r*0.3+Math.sin(perpA)*spread;
+    const c2x=cx+Math.cos(angle)*r*0.8+Math.cos(perpA)*spread*0.3;
+    const c2y=cy+Math.sin(angle)*r*0.8+Math.sin(perpA)*spread*0.3;
+    const c3x=cx+Math.cos(angle)*r*0.8-Math.cos(perpA)*spread*0.3;
+    const c3y=cy+Math.sin(angle)*r*0.8-Math.sin(perpA)*spread*0.3;
+    const c4x=cx+Math.cos(angle)*r*0.3-Math.cos(perpA)*spread;
+    const c4y=cy+Math.sin(angle)*r*0.3-Math.sin(perpA)*spread;
+    const tx=cx+Math.cos(angle)*r,ty=cy+Math.sin(angle)*r;
+    const grad=ctx.createRadialGradient(cx,cy,0,tx,ty,r);
+    grad.addColorStop(0,hslStr(hue,sat*0.7,88,0.9));
+    grad.addColorStop(1,hslStr(hue,sat,70,0.5));
+    ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.bezierCurveTo(c1x,c1y,c2x,c2y,tx,ty);
+    ctx.bezierCurveTo(c3x,c3y,c4x,c4y,cx,cy);
+    ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+
+    p.style.left=Math.random()*100+'vw';
+    p.style.animationDuration=(6+Math.random()*10)+'s';
+    p.style.animationDelay=(Math.random()*12)+'s';
+    bg.appendChild(p);
+  }
+}
+
+function formatDateDisplay(dateStr){
+  const d=new Date(dateStr+'T00:00:00');
+  return d.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
+}
+
+document.getElementById('bloom-btn').addEventListener('click',()=>{
+  const val=document.getElementById('bday-input').value;
+  if(!val){
+    document.getElementById('bday-input').style.borderBottomColor='#c4788a';
+    setTimeout(()=>document.getElementById('bday-input').style.borderBottomColor='',1200);
+    return;
+  }
+  const seed=dateToSeed(val);
+  const rng=seededRng(seed);
+  const idx=Math.floor(rng()*ROSES.length);
+  const rose=ROSES[idx];
+
+  const section=document.getElementById('rose-section');
+  section.classList.remove('visible');
+
+  setTimeout(()=>{
+    drawRose(document.getElementById('main-canvas'),rose,seed,600);
+    document.getElementById('date-display').textContent=formatDateDisplay(val)+' 诞生';
+    document.getElementById('rose-name').textContent=rose.name;
+    document.getElementById('rose-latin').textContent=rose.latin+' · '+rose.origin;
+    document.getElementById('rose-meaning').textContent=rose.meaning;
+    document.getElementById('rose-tags').innerHTML=rose.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+    const ln=lifeNumber(val);
+    document.getElementById('num-display').textContent=ln;
+    document.getElementById('num-text').textContent=NUM_MEANINGS[ln]||NUM_MEANINGS[9];
+    spawnPetals(rose.h,rose.s);
+    section.classList.add('visible');
+    section.scrollIntoView({behavior:'smooth',block:'start'});
+  },150);
+});
+
+document.getElementById('bday-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter')document.getElementById('bloom-btn').click();
+});
+</script>
+</body>
+</html>
